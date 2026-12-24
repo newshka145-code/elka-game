@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Лопни шарики!</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #0b3d2e;
+    overflow: hidden;
+    touch-action: none;
+    font-family: Arial, sans-serif;
+  }
+  .game-area {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: url('elka.jpg') center/contain no-repeat;
+  }
+  .ball {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .ball:active {
+    transform: scale(1.3);
+  }
+  .hud {
+    position: fixed;
+    top: 10px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 2px 4px black;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .start-screen, .end-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    z-index: 200;
+  }
+  .start-screen h1, .end-screen h1 {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+  .btn {
+    padding: 15px 30px;
+    font-size: 20px;
+    background: #ff4444;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 10px;
+  }
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-area" id="gameArea"></div>
+
+<div class="hud">
+  <div>Очки: <span id="score">0</span></div>
+  <div>Время: <span id="timer">30</span></div>
+</div>
+
+<div class="start-screen" id="startScreen">
+  <h1>🎄 Лопни шарики! 🎄</h1>
+  <p style="font-size: 18px; margin-bottom: 30px;">Успей лопнуть как можно больше за 30 секунд!</p>
+  <button class="btn" onclick="startGame()">Начать игру</button>
+</div>
+
+<div class="end-screen hidden" id="endScreen">
+  <h1>Время вышло!</h1>
+  <p style="font-size: 24px; margin-bottom: 20px;">Ты лопнул <span id="finalScore">0</span> шариков!</p>
+  <button class="btn" onclick="startGame()">Играть еще раз</button>
+</div>
+
+<script>
+  var score = 0;
+  var timeLeft = 30;
+  var gameInterval;
+  var spawnInterval;
+  var gameArea = document.getElementById('gameArea');
+  var scoreEl = document.getElementById('score');
+  var timerEl = document.getElementById('timer');
+  var startScreen = document.getElementById('startScreen');
+  var endScreen = document.getElementById('endScreen');
+  var finalScoreEl = document.getElementById('finalScore');
+
+  function startGame() {
+    score = 0;
+    timeLeft = 30;
+    scoreEl.textContent = score;
+    timerEl.textContent = timeLeft;
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    gameArea.innerHTML = '';
+    
+    // Таймер
+    gameInterval = setInterval(function() {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+    
+    // Спавн шариков
+    spawnInterval = setInterval(spawnBall, 1500);
+  }
+
+  function spawnBall() {
+    var ball = document.createElement('img');
+    ball.className = 'ball';
+    ball.src = 'sharik1.png'; // Используем первый шарик
+    
+    // Случайная позиция (в пределах экрана, но не слишком близко к краям)
+    var x = Math.random() * 80 + 10; // 10% - 90%
+    var y = Math.random() * 70 + 20; // 20% - 90%
+    
+    ball.style.left = x + '%';
+    ball.style.top = y + '%';
+    
+    ball.onclick = function() {
+      score++;
+      scoreEl.textContent = score;
+      ball.remove(); // Лопаем шарик
+    };
+    
+    gameArea.appendChild(ball);
+    
+    // Удаляем шарик через 3 секунды, если не лопнули
+    setTimeout(function() {
+      if (ball.parentNode) {
+        ball.remove();
+      }
+    }, 3000);
+  }
+
+  function endGame() {
+    clearInterval(gameInterval);
+    clearInterval(spawnInterval);
+    finalScoreEl.textContent = score;
+    endScreen.classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
