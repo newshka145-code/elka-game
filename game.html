@@ -42,6 +42,8 @@
   var timeLeft = 30;
   var gameInterval;
   var spawnInterval;
+  var currentDelay = 1200; // Начальная скорость (1.2 секунды)
+  
   var gameArea = document.getElementById('gameArea');
   var scoreEl = document.getElementById('score');
   var timerEl = document.getElementById('timer');
@@ -60,12 +62,14 @@
   function startGame() {
     score = 0;
     timeLeft = 30;
+    currentDelay = 1200; // Сбрасываем скорость в начало
     scoreEl.textContent = score;
     timerEl.textContent = timeLeft;
     startScreen.classList.add('hidden');
     endScreen.classList.add('hidden');
     gameArea.innerHTML = '';
     
+    // Таймер обратного отсчета
     gameInterval = setInterval(function() {
       timeLeft--;
       timerEl.textContent = timeLeft;
@@ -74,7 +78,8 @@
       }
     }, 1000);
     
-    spawnInterval = setInterval(spawnBall, 1200);
+    // Запуск спавна шариков
+    spawnInterval = setInterval(spawnBall, currentDelay);
   }
 
   function spawnBall() {
@@ -90,19 +95,39 @@
     ball.style.left = x + '%';
     ball.style.top = y + '%';
     
+    // Когда тапаем по шарику
     ball.onclick = function() {
       score++;
       scoreEl.textContent = score;
       ball.remove(); 
+      checkSpeed(); // Проверяем, не пора ли ускоряться
     };
     
     gameArea.appendChild(ball);
     
+    // Шарик исчезает сам, если не успели тапнуть
     setTimeout(function() {
       if (ball.parentNode) {
         ball.remove();
       }
     }, 2500);
+  }
+
+  // Функция ускорения
+  function checkSpeed() {
+    if (score === 10 && currentDelay > 800) {
+      clearInterval(spawnInterval);
+      currentDelay = 800;
+      spawnInterval = setInterval(spawnBall, currentDelay);
+    } else if (score === 20 && currentDelay > 500) {
+      clearInterval(spawnInterval);
+      currentDelay = 500;
+      spawnInterval = setInterval(spawnBall, currentDelay);
+    } else if (score === 30 && currentDelay > 300) {
+      clearInterval(spawnInterval);
+      currentDelay = 300;
+      spawnInterval = setInterval(spawnBall, currentDelay);
+    }
   }
 
   function endGame() {
